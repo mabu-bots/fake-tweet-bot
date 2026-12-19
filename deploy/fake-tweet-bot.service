@@ -1,0 +1,20 @@
+[Unit]
+Description=fake-tweet-bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/fake-tweet-bot
+EnvironmentFile=/opt/fake-tweet-bot/.env
+ExecStart=/usr/bin/node dist/src/index.js
+Restart=on-failure
+RestartSec=5
+# Hardening (adjust paths to your deployment)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/fake-tweet-bot/data
+
+[Install]
+WantedBy=multi-user.target

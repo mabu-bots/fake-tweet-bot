@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Fake Tweet",
+    "type": 3
+  },
+  {
+    "options": [
+      {
+        "name": "user",
+        "description": "投稿者にするユーザー",
+        "required": true,
+        "type": 6
+      },
+      {
+        "type": 3,
+        "name": "text",
+        "description": "投稿したことにするテキスト (最大300文字)",
+        "required": true,
+        "max_length": 300
+      },
+      {
+        "max_value": 999999999,
+        "min_value": 0,
+        "type": 4,
+        "name": "likes",
+        "description": "いいね数 (省略時は控えめな固定値)",
+        "required": false
+      },
+      {
+        "max_value": 999999999,
+        "min_value": 0,
+        "type": 4,
+        "name": "retweets",
+        "description": "リツイート数 (省略時は控えめな固定値)",
+        "required": false
+      }
+    ],
+    "name": "tweet",
+    "description": "指定したユーザーの投稿として、ツイート風の画像を捏造します",
+    "type": 1
+  }
+]
