@@ -1,6 +1,4 @@
-// =====================
 // 📌 コマンド定義と登録
-// =====================
 import {
   ApplicationCommandType,
   ContextMenuCommandBuilder,
@@ -10,14 +8,10 @@ import {
   type RESTPostAPIApplicationCommandsJSONBody,
 } from "discord.js";
 
-// ------------------------------------------------------------
-// メッセージの右クリック（アプリ）から実発言をツイート風画像にする
-// ------------------------------------------------------------
+// 🎨 メッセージの右クリック（アプリ）から実発言をツイート風画像にする
 export const TWEET_MESSAGE_COMMAND = "Fake Tweet";
 
-// ---------------------------------------------------------
-// 任意のユーザー × 任意のテキストでツイート風画像を捏造する
-// ---------------------------------------------------------
+// 🎨 任意のユーザー × 任意のテキストでツイート風画像を捏造する
 export const TWEET_SLASH_COMMAND = "tweet";
 
 export function buildCommands(): RESTPostAPIApplicationCommandsJSONBody[] {
@@ -58,10 +52,8 @@ export function buildCommands(): RESTPostAPIApplicationCommandsJSONBody[] {
   return [context.toJSON(), slash.toJSON()];
 }
 
-// ------------------------------------------------------------
 // 📝 コマンドを Discord に登録する。guildId があればギルド登録（即時）、
 // 無ければグローバル登録（反映まで最大1時間）。
-// ------------------------------------------------------------
 export async function registerCommands(
   token: string,
   clientId: string,

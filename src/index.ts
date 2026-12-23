@@ -1,8 +1,6 @@
-// ============================================================
 // 🤖 Bot 本体
 // 📝 起動時にコマンドを自動登録し、2つの入口（メッセージの右クリック /
 // /tweet）からツイート風画像を生成して返す。特権 Intent は使わない。
-// ============================================================
 import {
   AttachmentBuilder,
   Client,
@@ -40,14 +38,10 @@ const logger = createLogger(config.logLevel);
 installUnhandledHandlers();
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
-// ------------------------------------------------------------
 // 🐕 Gateway 安全構造: READY が来ないサイレント停滞を検知して終了する（watchdog.ts）
-// ------------------------------------------------------------
 attachReadyWatchdog(client);
 
-// ------------------------------------------------------------
-// Client の error 系イベントの受け皿（無いと未処理のまま握りつぶされる）
-// ------------------------------------------------------------
+// 🔧 Client の error 系イベントの受け皿（無いと未処理のまま握りつぶされる）
 client.on(Events.Error, (error) => {
   logger.error("Discord クライアントでエラーが発生しました:", error);
 });
@@ -55,14 +49,10 @@ client.on(Events.ShardError, (error) => {
   logger.error("Discord シャードでエラーが発生しました:", error);
 });
 
-// --------------------------------------------
 // 🚦 ユーザー単位クールダウン + 同時実行数上限
-// --------------------------------------------
 const gate = new ExecutionGate();
 
-// ------------------------------------------------------------
 // 🏷️ サーバー内での表示名（ニックネーム優先）。取れなければ全体表示名→ユーザー名。
-// ------------------------------------------------------------
 async function displayNameOf(
   interaction: ChatInputCommandInteraction | MessageContextMenuCommandInteraction,
   user: User,
@@ -72,17 +62,13 @@ async function displayNameOf(
       const member = await interaction.guild.members.fetch(user.id);
       return member.displayName;
     } catch {
-      // --------------------------------------------------------
-      // メンバーでない（既に退出など）場合は下のフォールバックへ
-      // --------------------------------------------------------
+      // 👤 メンバーでない（既に退出など）場合は下のフォールバックへ
     }
   }
   return user.displayName ?? user.username;
 }
 
-// --------------------------------------------
 // 🖼️ 画像を生成して interaction に返す共通処理
-// --------------------------------------------
 async function replyWithTweet(
   interaction: ChatInputCommandInteraction | MessageContextMenuCommandInteraction,
   args: { text: string; user: User; date: Date; counts: TweetCounts; route: "slash" | "context" },
@@ -103,10 +89,8 @@ async function replyWithTweet(
   const message = await interaction.editReply({
     files: [new AttachmentBuilder(png, { name: "tweet.png" })],
   });
-  // ------------------------------------------------------------
   // 🗄️ 不適切利用の確認用に、生成画像をサーバーへ保存する（product-archive.ts）。
   // 保存に失敗しても生成自体は成功扱いのままにする。
-  // ------------------------------------------------------------
   if (config.archiveEnabled) {
     try {
       await saveProductArchive(
@@ -133,9 +117,7 @@ async function replyWithTweet(
   }
 }
 
-// =======================================================
 // 🖱️ メッセージの右クリック: 実発言をツイート風画像にする
-// =======================================================
 async function handleTweetMessage(
   interaction: MessageContextMenuCommandInteraction,
 ): Promise<void> {
@@ -158,9 +140,7 @@ async function handleTweetMessage(
   });
 }
 
-// ===================================
-// ⌨️ /tweet: 任意のテキストを捏造する
-// ===================================
+// 📌 ⌨️ /tweet: 任意のテキストを捏造する
 async function handleTweetSlash(interaction: ChatInputCommandInteraction): Promise<void> {
   const user = interaction.options.getUser("user", true);
   const text = interaction.options.getString("text", true).trim();
@@ -187,13 +167,9 @@ async function handleTweetSlash(interaction: ChatInputCommandInteraction): Promi
   });
 }
 
-// =====================
 // 🚀 起動とイベント配線
-// =====================
 client.once(Events.ClientReady, async (ready) => {
-  // ------------------------------------------------------------
   // 🎮 プレゼンスは全 Bot 共通のサイクル表示（presence-cycle.ts）
-  // ------------------------------------------------------------
   startPresenceCycle(client);
   try {
     await registerCommands(config.token, config.clientId, config.guildId);
@@ -210,9 +186,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     (interaction.isChatInputCommand() && interaction.commandName === TWEET_SLASH_COMMAND);
   if (!isTweetCommand) return;
 
-  // -------------------------------------------------
   // 📜 実行ログ用のメタ情報（入力テキストは残さない）
-  // -------------------------------------------------
   const meta = {
     cmd: "tweet",
     route: (interaction.isMessageContextMenuCommand() ? "context" : "slash") as CommandRoute,
@@ -221,9 +195,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     userId: interaction.user.id,
   };
 
-  // ------------------------------------------------------------
   // 🚦 連打・同時多発を入口で弾く（弾いた場合は本人にだけ見える形で返す）
-  // ------------------------------------------------------------
   const gateResult = gate.acquire(interaction.user.id);
   if (!gateResult.ok) {
     try {
@@ -235,9 +207,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
         flags: MessageFlags.Ephemeral,
       });
     } catch {
-      // --------------------------------
-      // 応答自体が失敗した場合はログのみ
-      // --------------------------------
+      // ⚠️ 応答自体が失敗した場合はログのみ
     }
     logExecution({ ...meta, ok: true });
     return;
@@ -263,19 +233,15 @@ client.on(Events.InteractionCreate, async (interaction) => {
         }
       }
     } catch {
-      // --------------------------------
-      // 応答自体が失敗した場合はログのみ
-      // --------------------------------
+      // ⚠️ 応答自体が失敗した場合はログのみ
     }
   } finally {
     gate.release();
   }
 });
 
-// ------------------------------------------------------------
-// ログイン失敗（トークン無効・ネットワーク障害など）は未処理 rejection に
+// 🔐 ログイン失敗（トークン無効・ネットワーク障害など）は未処理 rejection に
 // せず、原因をログに残して異常終了する
-// ------------------------------------------------------------
 onShutdown(async () => {
   await client.destroy();
 });

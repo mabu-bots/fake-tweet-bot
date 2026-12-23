@@ -1,6 +1,4 @@
-// ===================
 // 🧪 テスト: レンダラ
-// ===================
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCanvas } from "@napi-rs/canvas";
@@ -23,13 +21,9 @@ const baseInput = {
 
 test("PNG が生成され、幅が 1200 である", async () => {
   const png = await renderTweetImage({ ...baseInput, text: "テストのツイートです" });
-  // ------------------
-  // PNG シグネチャ
-  // ------------------
+  // 📌 PNG シグネチャ
   assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
-  // -------------------------------------
-  // IHDR の幅・高さ（ビッグエンディアン）
-  // -------------------------------------
+  // 📌 IHDR の幅・高さ（ビッグエンディアン）
   assert.equal(png.readUInt32BE(16), IMAGE_WIDTH);
   const height = png.readUInt32BE(20);
   assert.ok(height > 300 && height < 800, `短文の高さが妥当な範囲であること (実際: ${height})`);

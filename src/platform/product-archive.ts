@@ -1,17 +1,15 @@
-// ============================================================
 // 🗄️ 生成物のサーバー保存（不適切利用の確認用アーカイブ）
 // 📝 生成したツイート風画像を Bot のサーバー側に保存し、捏造画像が不適切に
 // 使われていないかを後から確認できるようにする。保存先は運営者だけが
 // 見られるサーバー内（既定: data/archive）。
 //
-// - 画像（PNG）と、1行1件の index.jsonl（いつ・誰が・誰の発言として・
+// 🎨 - 画像（PNG）と、1行1件の index.jsonl（いつ・誰が・誰の発言として・
 // どのサーバー/チャンネルで・本文）をセットで残す
 // - 保持は最大30日 かつ 最大1000件。超えた画像は古い順に自動削除する
 // （index.jsonl は監査用に残す）
 // - 保存に失敗しても画像生成自体は失敗させない（呼び出し側で握る）
 // - 既定では無効 (opt-in)。有効化は PRODUCT_ARCHIVE=on。保存先は PRODUCT_ARCHIVE_DIR
 // - index.jsonl も画像と同じ保持ルール (期間・件数) で間引く
-// ============================================================
 import { appendFile, mkdir, readdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -38,9 +36,7 @@ export function archiveDir(env: NodeJS.ProcessEnv = process.env): string {
   return env.PRODUCT_ARCHIVE_DIR?.trim() || DEFAULT_ARCHIVE_DIR;
 }
 
-// ------------------------------------------------------------
 // 🗂️ ファイル名: 時刻順に並ぶよう UTC タイムスタンプ + 作成者 + 対象ユーザー
-// ------------------------------------------------------------
 export function buildArchiveFileName(
   date: Date,
   requesterId: string,
@@ -59,10 +55,8 @@ export interface ArchiveFileInfo {
   mtimeMs: number;
 }
 
-// ------------------------------------------------------------
 // 🧹 削除対象の選定（純ロジック）: 保持期間を超えたものを消し、それでも
 // 上限件数を超える場合は古い順に消す。対象は .png のみ。
-// ------------------------------------------------------------
 export function selectPruneTargets(
   files: ArchiveFileInfo[],
   now: number,
@@ -87,9 +81,7 @@ export function selectPruneTargets(
   return targets;
 }
 
-// ---------------------------------------------------------
 // 💾 画像とメタデータを保存し、ついでに古い画像を掃除する。
-// ---------------------------------------------------------
 export interface ArchiveRetention {
   maxItems?: number;
   maxAgeMs?: number;
@@ -126,10 +118,8 @@ export async function saveProductArchive(
   return fileName;
 }
 
-// ------------------------------------------------------------
-// index.jsonl (本文・ID を含む) も画像と同じ保持ルールで間引く。
+// 🎨 index.jsonl (本文・ID を含む) も画像と同じ保持ルールで間引く。
 // 壊れた行は保持せず落とす。
-// ------------------------------------------------------------
 export async function pruneArchiveIndex(
   dir: string,
   now: Date = new Date(),

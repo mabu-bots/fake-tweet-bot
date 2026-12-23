@@ -1,15 +1,11 @@
-// ------------------------------------------------------------
-// Presence cycle Discord adapter: applies domain/presence-cycle text.
-// ------------------------------------------------------------
+// 🤖 Presence cycle Discord adapter: applies domain/presence-cycle text.
 import { ActivityType, type Client } from "discord.js";
 import { nextPresenceSend, presenceCycleText } from "../domain/presence-cycle.js";
 
 let startedAtMs: number | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
-// -----------------------------------
 // 👀 現在のプレゼンス文字列（参照用）
-// -----------------------------------
 export function currentPresenceText(client: Client): string {
   const name = client.user?.username ?? "";
   return presenceCycleText(name, startedAtMs ?? Date.now(), new Date());
@@ -26,11 +22,9 @@ function applyPresence(client: Client, at: Date): void {
   }
 }
 
-// ------------------------------------------------------------
 // 🚀 サイクルを開始する。呼び出しのたびに現在の値を即時適用し、
 // 境界タイマーは多重起動しても1本だけ動く。経過時間の起点は最初の
 // 呼び出し時刻に固定される（再接続や再適用ではリセットしない）。
-// ------------------------------------------------------------
 export function startPresenceCycle(client: Client): void {
   if (startedAtMs === null) startedAtMs = Date.now();
   applyPresence(client, new Date());
@@ -39,9 +33,7 @@ export function startPresenceCycle(client: Client): void {
     const { sendAt, boundary } = nextPresenceSend(Date.now());
     timer = setTimeout(
       () => {
-        // ----------------------------------------------------
-        // 値は送信時刻ではなく境界時点のものを使う（先行送信）
-        // ----------------------------------------------------
+        // 📨 値は送信時刻ではなく境界時点のものを使う（先行送信）
         applyPresence(client, new Date(boundary));
         tick();
       },

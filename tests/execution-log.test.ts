@@ -1,6 +1,4 @@
-// =================================
 // 🧪 テスト: コマンド実行ログの整形
-// =================================
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { formatExecutionLog, summarizeError } from "../src/platform/execution-log.js";

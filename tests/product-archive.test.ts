@@ -1,6 +1,4 @@
-// =================================================
 // 🧪 テスト: 生成画像アーカイブ（保存・保持ルール）
-// =================================================
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, readdir, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";

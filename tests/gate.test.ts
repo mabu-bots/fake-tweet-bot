@@ -1,6 +1,4 @@
-// ===============================================
 // 🧪 テスト: 実行制限（クールダウン・同時実行数）
-// ===============================================
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ExecutionGate } from "../src/domain/gate.js";
@@ -22,14 +20,10 @@ test("クールダウンはユーザー単位で、経過後は再び実行で�
   const gate = new ExecutionGate(10_000, 2);
   assert.equal(gate.acquire("user1", 0).ok, true);
   gate.release();
-  // --------------------------
-  // 別ユーザーは影響を受けない
-  // --------------------------
+  // 👤 別ユーザーは影響を受けない
   assert.equal(gate.acquire("user2", 1_000).ok, true);
   gate.release();
-  // --------------------------------------------
-  // クールダウン経過後は同じユーザーも実行できる
-  // --------------------------------------------
+  // 👤 クールダウン経過後は同じユーザーも実行できる
   assert.equal(gate.acquire("user1", 10_000).ok, true);
   gate.release();
 });
@@ -50,9 +44,7 @@ test("busy で弾かれた場合はクールダウンを消費しない", () => 
   assert.equal(gate.acquire("user1", 0).ok, true);
   assert.deepEqual(gate.acquire("user2", 100), { ok: false, reason: "busy" });
   gate.release();
-  // ----------------------------------------
-  // user2 はクールダウンではなく即実行できる
-  // ----------------------------------------
+  // 📌 user2 はクールダウンではなく即実行できる
   assert.equal(gate.acquire("user2", 200).ok, true);
   gate.release();
 });

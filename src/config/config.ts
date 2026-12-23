@@ -1,20 +1,14 @@
-// ------------------------------------------------------------
-// Environment configuration: parsing, validation, typo detection.
+// ⚙️ Environment configuration: parsing, validation, typo detection.
 // .env is loaded by node --env-file-if-exists=.env (npm start / npm run deploy).
-// ------------------------------------------------------------
 export type LogLevelName = "debug" | "info" | "warn" | "error";
 
 export interface Config {
   token: string;
   clientId: string;
-  // ------------------------------------------------------------
-  // Guild-scoped command registration when set; global otherwise.
-  // ------------------------------------------------------------
+  // 🎨 Guild-scoped command registration when set; global otherwise.
   guildId: string | null;
   logLevel: LogLevelName;
-  // ------------------------------------------------------------
   // Generated-image archive. Opt-in only (stores text + user IDs).
-  // ------------------------------------------------------------
   archiveEnabled: boolean;
   archiveDir: string;
   archiveRetentionDays: number;
