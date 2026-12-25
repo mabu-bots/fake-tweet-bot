@@ -2,35 +2,35 @@
 
 ## [Unreleased]
 
-- バージョン管理を全リポジトリ共通の形へ統一した（SemVer、GPG署名タグ `vX.Y.Z`、CHANGELOGの `[Unreleased]` 運用、タグ起点のReleaseワークフローでのタグ・版表記一致検証）。
+## [2.0.0] - 2026-12-25
 
-- テストを直列実行にした（canvas 描画テストの並列実行による
-  Node 26 ジョブの間欠失敗対策。makeitaquote-bot と同じ形）。
+### Note
 
-- `engines.node` を実態に合わせて `>=22 <27` から `>=22.9.0 <27` へ是正（起動スクリプトの `--env-file-if-exists` が Node 22.9.0 からのため）。
+- 生成画像アーカイブは opt-in です。保存したい場合は `PRODUCT_ARCHIVE=on` を設定してください（`index.jsonl` も保持ルールで間引かれます）
+- Node.js 22.9.0 以上が必要です（`engines.node` は `>=22.9.0 <27`）
 
-- ドキュメントを英日二本立てにした: `README.md`（英語）/ `README.ja.md`（日本語）、`CONTRIBUTING.ja.md`、`SECURITY.ja.md` を追加し、各冒頭に言語切替リンクを付けた
+### General
 
-- CI: Node 22 / 24 / 26（engines `>=22 <27` の下限〜上限）と Windows で
-  検証するマトリクスにした。テストは再帰収集＋0件ガード付きランナーで
-  実行し、サブディレクトリのテスト取りこぼしと0件素通りを防ぐ。
-- 公開前スキャン: 検出値をログへ再掲せず場所と種別だけを表示する形にし、
-  HEAD 履歴の追加行も検査するようにした（対象0件も失敗扱い）。
-- 境界チェックを Windows でも動く形に直し（パス解決・区切り文字）、
-  対象0件ガードと副作用 import の検出を追加した。
-  古い dist が残らないようテスト前に掃除する。
+- Enhance: ドキュメントを英日二本立てに（README / CONTRIBUTING / SECURITY、冒頭に言語切替リンク）
+- Enhance: バージョン管理を共通形へ統一（SemVer、GPG署名タグ `vX.Y.Z`、タグ起点のReleaseワークフローでタグ・版表記・CHANGELOGの一致を検証）
+- Enhance: CIを Node 22 / 24 / 26 と Windows のマトリクスにし、テストの再帰収集と0件ガードを追加
+- Enhance: 公開前スキャンは検出値を再掲せず場所と種別だけを表示し、HEAD履歴の追加行も検査（対象0件も失敗扱い）
+- Enhance: 境界チェックを Windows でも動く形にし、対象0件ガードと副作用 import の検出を追加。テスト前に古い dist を掃除
+- Fix: `engines.node` の下限を実態（`--env-file-if-exists` が使える版）に合わせて是正
+- Fix: canvas 描画テストの並列実行による間欠失敗を、テストの直列実行で解消
 
-## v2.0.0 - 2026-12-12
+### Commands
 
-First release of the redesigned implementation. Commands, user-facing
-strings, and data formats preserve parity with the previous release,
-while the internal structure and safe defaults were rebuilt.
+- Enhance: コマンド・日本語文言・描画仕様・データ形式は従来どおりに、内部構造（config / platform / domain / discord）と安全な既定値を再構築（docs/parity.md）
 
-- レイヤー構成へ分割（config / platform / domain / discord）、境界・公開前スキャンを CI に追加
-- 設定検証の強化（ID 形式、未知キーのタイプミス検出、`LOG_LEVEL`、グレースフルシャットダウン）
-- 生成画像アーカイブを opt-in 化（`PRODUCT_ARCHIVE=on`）。`index.jsonl` も保持ルールで間引くよう変更
-- サンプル画像のダミー名を汎用化。フォントのライセンスを THIRD_PARTY_LICENSES.md に明記
-- Node.js 22 以上を必須化。コマンド・日本語文言・描画仕様は従来どおり（docs/parity.md）
+### Server
+
+- Enhance: 設定検証を強化（ID形式、未知キーのタイプミス検出、`LOG_LEVEL`、グレースフルシャットダウン）
+- Enhance: サンプル画像のダミー名を汎用化し、フォントのライセンスを THIRD_PARTY_LICENSES.md に明記
+
+### Verification
+
+- テスト59件全通過。本番反映は未実施（初回タグ付けのみ）
 
 ## v1.0.0（2026-11-28）
 
