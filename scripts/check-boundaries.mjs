@@ -1,37 +1,66 @@
-// ⚙️ Layer boundary check: config/platform/domain must not import discord.js;
-// platform/domain must not import discord layer; config imports nothing local.
+// 📌 Import-boundary check for the layered architecture.
+// config   -> (nothing)
+// platform -> platform                 (no discord.js, no config)
+// domain   -> platform, domain         (no discord.js types, no config)
+// discord  -> all layers              (only layer importing discord.js)
+// entries (src/index.ts, deploy.ts, sample.ts) -> any layer, but
+// nothing may import an entry.
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
-const root = new URL("../src/", import.meta.url).pathname;
-let bad = [];
-function walk(d) {
-  for (const e of readdirSync(d)) {
-    const p = join(d, e);
-    if (statSync(p).isDirectory()) walk(p);
-    else if (p.endsWith(".ts")) check(p);
+import { dirname, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const srcRoot = join(root, "src");
+
+const ALLOWED = {
+  config: [],
+  platform: ["platform"],
+  domain: ["platform", "domain"],
+  discord: ["config", "platform", "domain", "discord"],
+};
+
+function* walk(dir) {
+  for (const entry of readdirSync(dir)) {
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) yield* walk(path);
+    else if (path.endsWith(".ts")) yield path;
   }
 }
-function check(p) {
-  const rel = relative(root, p);
-  const layer = rel.split("/")[0];
-  const src = readFileSync(p, "utf8");
-  const imports = [...src.matchAll(/from\s+"([^"]+)"/g)].map((m) => m[1]);
-  for (const imp of imports) {
-    if (["config", "platform", "domain"].includes(layer) && imp === "discord.js")
-      bad.push(`${rel}: ${layer} must not import discord.js`);
-    if (["config", "platform", "domain"].includes(layer) && imp.includes("/discord/"))
-      bad.push(`${rel}: ${layer} must not import discord layer (${imp})`);
-    if (layer === "config" && imp.startsWith("."))
-      bad.push(`${rel}: config must not import local modules (${imp})`);
-    if (layer === "platform" && imp.includes("/config/"))
-      bad.push(`${rel}: platform must not import ${imp}`);
-    if (layer === "domain" && imp.includes("/config/"))
-      bad.push(`${rel}: domain must not import config (${imp})`);
+
+function layerOf(path) {
+  const [first] = relative(srcRoot, path).split(sep);
+  // 📌 entry files -> null
+  return first in ALLOWED ? first : null;
+}
+
+const violations = [];
+let scanned = 0;
+for (const file of walk(srcRoot)) {
+  scanned += 1;
+  const layer = layerOf(file);
+  const text = readFileSync(file, "utf8");
+  if (layer !== null && layer !== "discord" && /from\s+["']discord\.js["']/.test(text)) {
+    violations.push(`${relative(root, file)} (${layer}) imports discord.js`);
+  }
+  for (const match of text.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)["'](\.[^"']+)["']/g)) {
+    const target = resolve(dirname(file), match[1].replace(/\.js$/, ".ts"));
+    if (target !== srcRoot && !target.startsWith(srcRoot + sep)) continue;
+    const targetLayer = layerOf(target);
+    if (targetLayer === null) {
+      violations.push(`${relative(root, file)} imports an entry file (${match[1]})`);
+    } else if (layer !== null && !ALLOWED[layer].includes(targetLayer)) {
+      violations.push(`${relative(root, file)} (${layer}) -> ${targetLayer} (${match[1]})`);
+    }
   }
 }
-walk(root);
-if (bad.length) {
-  console.error(bad.join("\n"));
+
+if (scanned === 0) {
+  console.error("境界チェックの対象ファイルが0件のため失敗として扱います");
   process.exit(1);
 }
-console.log("boundary check ok");
+if (violations.length > 0) {
+  console.error(`Import boundary violations (${violations.length}):`);
+  for (const v of violations) console.error(`  ${v}`);
+  process.exit(1);
+}
+console.log(`Import boundaries OK (${scanned} files)`);
