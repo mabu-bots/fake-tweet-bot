@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- バージョン管理を全リポジトリ共通の形へ統一した（SemVer、GPG署名タグ `vX.Y.Z`、CHANGELOGの `[Unreleased]` 運用、タグ起点のReleaseワークフローでのタグ・版表記一致検証）。
+
 - テストを直列実行にした（canvas 描画テストの並列実行による
   Node 26 ジョブの間欠失敗対策。makeitaquote-bot と同じ形）。
 
