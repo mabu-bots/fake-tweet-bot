@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- テストを直列実行にした（canvas 描画テストの並列実行による
+  Node 26 ジョブの間欠失敗対策。makeitaquote-bot と同じ形）。
+
 - `engines.node` を実態に合わせて `>=22 <27` から `>=22.9.0 <27` へ是正（起動スクリプトの `--env-file-if-exists` が Node 22.9.0 からのため）。
 
 - ドキュメントを英日二本立てにした: `README.md`（英語）/ `README.ja.md`（日本語）、`CONTRIBUTING.ja.md`、`SECURITY.ja.md` を追加し、各冒頭に言語切替リンクを付けた
