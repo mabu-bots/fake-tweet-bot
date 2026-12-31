@@ -11,8 +11,8 @@ X（旧 Twitter）のダークモードのツイート表示に寄せたカー�
 更新履歴: [CHANGELOG.md](CHANGELOG.md) / 設計: [DESIGN.md](DESIGN.md) /
 パリティ確認: [docs/parity.md](docs/parity.md) /
 第三者ライセンス: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) /
-貢献: [CONTRIBUTING.ja.md](CONTRIBUTING.ja.md) /
-セキュリティ: [SECURITY.ja.md](SECURITY.ja.md)
+貢献: [CONTRIBUTING.md](CONTRIBUTING.md) /
+セキュリティ: [SECURITY.md](SECURITY.md)
 
 ## 機能
 

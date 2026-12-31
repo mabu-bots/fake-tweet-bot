@@ -10,10 +10,10 @@ someone said something they did not.
 ![Sample](docs/sample.png)
 
 Changelog: [CHANGELOG.md](CHANGELOG.md) / Design: [DESIGN.md](DESIGN.md) /
-Parity notes: [docs/parity.md](docs/parity.md) /
+Parity notes: [docs/parity.md](docs/parity.en.md) /
 Third-party licenses: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) /
-Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) /
-Security: [SECURITY.md](SECURITY.md)
+Contributing: [CONTRIBUTING.en.md](CONTRIBUTING.en.md) /
+Security: [SECURITY.en.md](SECURITY.en.md)
 
 Note: the bot's user-facing messages are in Japanese.
 

@@ -1,41 +1,40 @@
-# Parity checklist (fake-tweet-bot)
+# パリティチェックリスト（fake-tweet-bot）
 
-Verified against the production copy (`original/`) during the redesign.
-Machine-checkable items are covered by `tests/parity.test.ts` using fixtures
-extracted from the original code (`tests/fixtures/`).
+[English](parity.en.md) | [日本語](parity.md)
 
-## Commands (2)
+再設計中に本番コピー（`original/`）と照合して検証しました。機械で確認できる項目は、元のコードから抽出したフィクスチャ（`tests/fixtures/`）を使う `tests/parity.test.ts` でカバーしています。
 
-| Item                                                                           | Verification                       |
-| ------------------------------------------------------------------------------ | ---------------------------------- |
-| Context menu `Fake Tweet` (message)                                            | Command JSON deep-equal vs fixture |
-| `/tweet` with `user` / `text` (max 300) / `likes` / `retweets` (0–999,999,999) | Command JSON deep-equal vs fixture |
+## コマンド（2件）
 
-## Features
+| 項目 | 検証 |
+| --- | --- |
+| コンテキストメニュー `Fake Tweet`（メッセージ） | コマンドJSONがフィクスチャと深く一致 |
+| `/tweet`（`user` / `text`（最大300）/ `likes` / `retweets`（0–999,999,999）） | コマンドJSONがフィクスチャと深く一致 |
 
-| Feature                                                                 | Verification                                |
-| ----------------------------------------------------------------------- | ------------------------------------------- |
-| Tweet card rendering (1200px, dark theme, counts, timestamp Asia/Tokyo) | Ported render/format/wrap tests (51 total)  |
-| Japanese line wrapping + kinsoku, max 12 lines with …                   | Ported wrap tests                           |
-| Avatar fetch (Discord CDN only, 5MiB, 10s) + initial-letter fallback    | Ported avatar tests                         |
-| Rate gate: 10s cooldown, max 2 concurrent                               | Ported gate tests                           |
-| Execution log `[exec]` one-line format (no input text)                  | Ported execution-log tests                  |
-| Presence cycle (1-min alternating)                                      | Ported presence tests                       |
-| READY watchdog (120s → exit for supervisor restart)                     | Ported watchdog tests                       |
-| Generated-image archive (PNG + index.jsonl, prune 30d/1000)             | Ported archive tests + new index-prune test |
-| Japanese user-facing strings (37 literals)                              | Fixture string-catalog test                 |
-| `npm run sample` offline sample generation                              | Run manually during redesign                |
+## 機能
 
-## Intentional changes (safe defaults)
+| 機能 | 検証 |
+| --- | --- |
+| ツイートカード描画（1200px、ダークテーマ、件数、Asia/Tokyoのタイムスタンプ） | 移植した描画・書式・折り返しテスト（計51件） |
+| 日本語の行折り返し＋禁則、最大12行で… | 移植した折り返しテスト |
+| アバター取得（Discord CDNのみ、5MiB、10秒）＋頭文字フォールバック | 移植したアバターテスト |
+| レートゲート: 10秒クールダウン、最大2件同時 | 移植したゲートテスト |
+| 実行ログ `[exec]` の1行形式（入力テキストなし） | 移植した実行ログテスト |
+| プレゼンスサイクル（1分ごとに交互） | 移植したプレゼンステスト |
+| READYウォッチドッグ（120秒 → スーパーバイザー再起動のため終了） | 移植したウォッチドッグテスト |
+| 生成画像アーカイブ（PNG + index.jsonl、30日/1000件で剪定） | 移植したアーカイブテスト＋新規の索引剪定テスト |
+| 日本語のユーザー向け文字列（37リテラル） | フィクスチャの文字列カタログテスト |
+| `npm run sample` によるオフラインサンプル生成 | 再設計中に手動実行 |
 
-| Change                                                                                                                                           | Migration                                                                                                                |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| Archive is now **opt-in** (`PRODUCT_ARCHIVE=on`); previously on by default. It stores generated text + user IDs, so public-ready default is off. | Set `PRODUCT_ARCHIVE=on` to keep production behavior. Existing `data/archive/` files are read/pruned in the same format. |
-| `index.jsonl` is now pruned with the same retention rules (previously kept forever).                                                             | None. Old lines beyond retention are dropped on next save.                                                               |
-| Config validation: snowflake format, unknown-key typo detection, `LOG_LEVEL`.                                                                    | Fix typos if startup now rejects them.                                                                                   |
-| Sample image uses a generic dummy name.                                                                                                          | None.                                                                                                                    |
+## 意図的な変更（安全な既定値）
 
-## Data format
+| 変更 | 移行 |
+| --- | --- |
+| アーカイブは**オプトイン**になりました（`PRODUCT_ARCHIVE=on`）。従来は既定で有効でした。生成テキスト＋ユーザーIDを保存するため、公開可能な既定値は無効です。 | 本番の挙動を保つには `PRODUCT_ARCHIVE=on` を設定してください。既存の `data/archive/` ファイルは同じ形式で読み取り・剪定されます。 |
+| `index.jsonl` は同じ保持ルールで剪定されるようになりました（従来は永久に保持）。 | なし。保持期間を超えた古い行は、次回保存時に削除されます。 |
+| 設定検証: snowflake形式、未知キーのタイプミス検出、`LOG_LEVEL`。 | 起動時に拒否されるようになったタイプミスを修正してください。 |
+| サンプル画像は一般的なダミー名を使います。 | なし。 |
 
-No database. The only persisted data is the optional archive
-(`data/archive/*.png` + `index.jsonl`), format unchanged.
+## データ形式
+
+データベースはありません。永続化されるデータは任意のアーカイブ（`data/archive/*.png` + `index.jsonl`）だけであり、形式は不変です。
